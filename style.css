@@ -1,0 +1,367 @@
+/*
+  永香餅家 — 传统老字号风格 v2
+  思路：v1 的亮黄太刺眼，改成「深红招牌 + 旧纸米色 + 金色点缀」，
+  像老店的木招牌和包饼的牛皮纸，颜色都压暗、压饱和一点。
+*/
+
+/* ===== 颜色、字体统一放 CSS variables ===== */
+:root {
+  --color-red: #9b2226;          /* 主红：比招牌原色暗一点，比较沉稳 */
+  --color-red-dark: #6b1518;     /* 招牌底色、footer */
+  --color-gold: #c9a45c;         /* 金色：边框、装饰线 */
+  --color-gold-light: #e8d3a3;
+  --color-paper: #f3ead8;        /* 页面底色：旧纸米色 */
+  --color-card: #fbf6ec;         /* 卡片底色 */
+  --color-kraft: #e6d3ad;        /* 牛皮纸色，图片占位用 */
+  --color-text: #3b2a1a;         /* 深咖啡色文字，比纯黑柔和 */
+  --color-text-light: #7a6650;
+
+  --font-title: "Noto Serif TC", "PMingLiU", serif;
+  --font-body: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+  /*
+    回纹 pattern：一个 24x12 的小 SVG 横向重复，变成传统的回字纹边条。
+    用 data URI 写在 CSS 里，就不用多一个图片文件、多一个 HTTP request。
+    注意 # 在 data URI 里要写成 %23
+  */
+  --pattern-fret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' fill='none' stroke='%23c9a45c' stroke-width='1.5'%3E%3Cpath d='M0 11H11V1H3V8H8V4H5'/%3E%3Cpath d='M12 11H23V1H15V8H20V4H17'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* 两层 radial-gradient 做出很淡的纸张斑驳感，比放一张纹理图片轻很多 */
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.5), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(201, 164, 92, 0.12), transparent 50%),
+    var(--color-paper);
+  background-attachment: fixed;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  /* 长辈看字：基础字号开大一点、行距宽一点 */
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* ===== 招牌区 ===== */
+.signboard {
+  position: relative;
+  background:
+    /* 由中间往外变暗，像灯照在招牌上 */
+    radial-gradient(ellipse at center, #8a1c20 0%, var(--color-red-dark) 70%);
+  color: var(--color-gold-light);
+  text-align: center;
+}
+
+/* 招牌上下各一条回纹金边 */
+.signboard::before,
+.signboard::after {
+  content: "";
+  display: block;
+  height: 12px;
+  background: var(--pattern-fret) repeat-x;
+}
+
+.signboard-inner {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* logo 徽章：米色圆底 + 金边，跟原招牌「红 logo + 黄底」呼应 */
+.signboard-logo {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--color-gold-light);
+  border: 3px solid var(--color-gold);
+  box-shadow: 0 0 0 4px var(--color-red-dark), 0 0 0 5px var(--color-gold);
+}
+
+.signboard-text {
+  text-align: left;
+}
+
+.signboard-tag {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  color: var(--color-gold);
+}
+
+.signboard-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 900;
+  /* clamp(最小, 理想, 最大)：手机不溢出，电脑够气派 */
+  font-size: clamp(44px, 10vw, 80px);
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+  /* 金色渐变字：background-clip 把背景裁成文字形状 */
+  background: linear-gradient(180deg, #f6e7c1 0%, #d9b46a 60%, #b8893f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* 用 drop-shadow 而不是 text-shadow：渐变字配 text-shadow 会盖住字 */
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+.signboard-english {
+  margin: 4px 0 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(16px, 3vw, 22px);
+  letter-spacing: 0.5em;
+  color: var(--color-gold-light);
+}
+
+/* 红色印章：方框 + 直排文字，稍微转一点角度更像真的盖上去 */
+.seal {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  writing-mode: vertical-rl;   /* 直排，像传统印章 */
+  padding: 6px 4px;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--color-gold-light);
+  border: 2px solid var(--color-gold-light);
+  border-radius: 4px;
+  transform: rotate(-6deg);
+  opacity: 0.85;
+}
+
+/* 产品横幅：深一层的红，夹在回纹下面 */
+.signboard-banner {
+  margin: 0;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--color-gold-light);
+  font-size: 16px;
+  letter-spacing: 0.05em;
+}
+
+.signboard-banner .dot {
+  margin: 0 10px;
+  font-size: 10px;
+  color: var(--color-gold);
+  vertical-align: middle;
+}
+
+/* ===== 主内容 ===== */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 16px 64px;
+}
+
+/* 标题：两边各一条金线 + 菱形，像传统包装上的装饰 */
+.section-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0 32px;
+  text-align: center;
+}
+
+.section-title-chinese {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-title);
+  font-size: 30px;
+  color: var(--color-red);
+  letter-spacing: 0.2em;
+}
+
+.section-title-chinese::before,
+.section-title-chinese::after {
+  content: "";
+  width: 60px;
+  height: 1px;
+  background: var(--color-gold);
+}
+
+.section-title-english {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--color-text-light);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* ===== 饼干卡片 grid =====
+   auto-fill + minmax：自动决定一排几张，不用写一堆 media query */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px;
+}
+
+.product-card {
+  position: relative;
+  background: var(--color-card);
+  border: 1px solid var(--color-gold);
+  /* 外框再加一圈细线，做出「双线框」，传统礼盒常见 */
+  outline: 1px solid var(--color-gold);
+  outline-offset: 4px;
+  border-radius: 2px;
+  /* 只 transition transform 和 shadow：这两个浏览器处理很便宜，不会卡 */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(107, 21, 24, 0.12);
+}
+
+.product-image {
+  aspect-ratio: 4 / 3;      /* 图片没加载时也先占好位置，版面不跳 */
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 还没有照片：牛皮纸色 + 斜线纹 + 中间一个圆形「饼」 */
+.product-image.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 10px, rgba(155, 34, 38, 0.05) 10px 11px),
+    var(--color-kraft);
+}
+
+.product-image.placeholder span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e9bf78, #b9833c);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.15);
+  color: var(--color-red-dark);
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.product-info {
+  padding: 18px 20px 22px;
+  border-top: 1px solid var(--color-gold);
+}
+
+.product-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--color-red);
+}
+
+.product-name-english {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--color-text-light);
+  letter-spacing: 0.05em;
+}
+
+.product-description {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.product-price {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 24px;
+  color: var(--color-red-dark);
+}
+
+.product-unit {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--color-text-light);
+}
+
+/* 「招牌」小标签：像盖在卡片角落的红印 */
+.product-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 2px 10px;
+  background: var(--color-red);
+  color: var(--color-gold-light);
+  font-family: var(--font-title);
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  border-radius: 2px;
+}
+
+/* ===== Footer ===== */
+.footer {
+  background: var(--color-red-dark);
+  color: var(--color-gold-light);
+  text-align: center;
+  padding: 0 16px 20px;
+  font-size: 14px;
+}
+
+/* footer 顶部也来一条回纹，跟招牌呼应 */
+.footer::before {
+  content: "";
+  display: block;
+  height: 12px;
+  margin: 0 -16px 16px;
+  background: var(--pattern-fret) repeat-x;
+}
+
+.footer-logo {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--color-gold-light);
+}
+
+.footer p {
+  margin: 4px 0 0;
+}
+
+/* ===== 手机版 ===== */
+@media (max-width: 600px) {
+  /* 手机上 logo 和标题改成上下排，不然太挤 */
+  .signboard-inner {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .signboard-text {
+    text-align: center;
+  }
+
+  .signboard-logo {
+    width: 76px;
+    height: 76px;
+  }
+
+  .seal {
+    right: 12px;
+    top: 16px;
+    bottom: auto;
+  }
+}

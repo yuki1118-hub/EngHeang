@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!--
+    照招牌 logo 重画的 vector 版：三个椭圆交叉 + 外圈，红色跟招牌一样。
+    中间原本是一个看不清的图案，先放「永」字顶着，之后有清楚的照片再换。
+    用 SVG 而不是裁照片：放大不会糊，文件也只有几百 bytes，还能顺便当 favicon。
+  -->
+  <g stroke="#9b2226" stroke-width="3">
+    <circle cx="60" cy="60" r="56"/>
+    <ellipse cx="60" cy="60" rx="52" ry="20"/>
+    <ellipse cx="60" cy="60" rx="52" ry="20" transform="rotate(60 60 60)"/>
+    <ellipse cx="60" cy="60" rx="52" ry="20" transform="rotate(-60 60 60)"/>
+  </g>
+  <circle cx="60" cy="60" r="19" fill="#9b2226"/>
+  <text x="60" y="68" text-anchor="middle" font-size="22" font-weight="900"
+        font-family="'Noto Serif TC', 'PMingLiU', serif" fill="#f4e4bc">永</text>
+</svg>

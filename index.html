@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport 让手机不会把网页缩成一小块，长辈多数用手机看 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>永香餅家 Eng Heang | Kedai Biskut</title>
+  <meta name="description" content="永香餅家 — 傳統香餅（馬蹄酥）、黑糖餅、中秋月餅、結婚禮餅">
+  <!-- favicon：浏览器 tab 上的小 icon，直接用 logo -->
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+
+  <!-- Google Fonts：Noto Serif TC 有繁体字，粗体看起来有招牌的味道 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== 招牌区 ===== -->
+  <header class="signboard">
+    <div class="signboard-inner">
+      <!-- logo 放在米色圆形徽章里，跟原招牌「红 logo + 黄底」一样 -->
+      <img class="signboard-logo" src="images/logo.svg" alt="永香餅家 logo" width="96" height="96">
+
+      <div class="signboard-text">
+        <p class="signboard-tag">Kedai Biskut · 餅家</p>
+        <h1 class="signboard-title">永香餅家</h1>
+        <p class="signboard-english">ENG HEANG</p>
+      </div>
+
+      <!-- 红色印章：纯 CSS 做的，aria-hidden 因为只是装饰，读屏软件不用念 -->
+      <span class="seal" aria-hidden="true">老字號</span>
+    </div>
+
+    <p class="signboard-banner">
+      傳統香餅（馬蹄酥）<span class="dot">◆</span>黑糖餅<span class="dot">◆</span>中秋月餅<span class="dot">◆</span>各式餅乾<span class="dot">◆</span>結婚禮餅
+    </p>
+  </header>
+
+  <main class="container">
+    <!-- 标题两边的装饰线用 ::before / ::after 画，HTML 保持干净 -->
+    <h2 class="section-title">
+      <span class="section-title-chinese">本店餅食</span>
+      <span class="section-title-english">Our Biscuits</span>
+    </h2>
+
+    <!--
+      卡片还是先手写，确认样子 OK。
+      Step 2 会改成用 JS 从 data 自动生成。
+    -->
+    <div class="product-grid">
+
+      <article class="product-card">
+        <div class="product-image placeholder"><span>馬蹄酥</span></div>
+        <div class="product-info">
+          <h3 class="product-name">傳統香餅（馬蹄酥）</h3>
+          <p class="product-name-english">Heong Peng</p>
+          <p class="product-description">外皮酥脆，內餡麥芽糖香甜，本店招牌。</p>
+          <p class="product-price">RM 0.00<span class="product-unit"> / 包</span></p>
+        </div>
+        <span class="product-badge">招牌</span>
+      </article>
+
+      <article class="product-card">
+        <div class="product-image placeholder"><span>黑糖餅</span></div>
+        <div class="product-info">
+          <h3 class="product-name">黑糖餅</h3>
+          <p class="product-name-english">Brown Sugar Biscuit</p>
+          <p class="product-description">黑糖香氣濃郁，甜而不膩。</p>
+          <p class="product-price">RM 0.00<span class="product-unit"> / 包</span></p>
+        </div>
+      </article>
+
+      <article class="product-card">
+        <div class="product-image placeholder"><span>合桃酥</span></div>
+        <div class="product-info">
+          <h3 class="product-name">合桃酥</h3>
+          <p class="product-name-english">Walnut Cookie</p>
+          <p class="product-description">入口即化，傳統古早味。</p>
+          <p class="product-price">RM 0.00<span class="product-unit"> / 包</span></p>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <footer class="footer">
+    <img class="footer-logo" src="images/logo.svg" alt="" width="40" height="40">
+    <p>© 永香餅家 Eng Heang</p>
+  </footer>
+
+</body>
+</html>
