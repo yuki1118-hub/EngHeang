@@ -101,7 +101,10 @@
     <p>© 永香餅家 Eng Heang</p>
   </footer>
 
-  <!-- defer：等 HTML 读完才执行，这样 JS 一定找得到 #product-grid -->
-  <script src="script.js" defer></script>
+  <!--
+    type="module"：可以用 import 把 sheet.js 拉进来，代码分档比较好读。
+    module 默认就是「等 HTML 读完才执行」，所以 JS 一定找得到 #product-grid。
+  -->
+  <script type="module" src="script.js"></script>
 </body>
 </html>

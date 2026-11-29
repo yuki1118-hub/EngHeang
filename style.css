@@ -236,6 +236,41 @@ body {
   display: block;
 }
 
+/* ===== 详情大图：完整照片 + 模糊背景 =====
+   横的竖的都能完整显示，空出来的地方是同一张照片的模糊版 */
+.photo-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-kraft);
+}
+
+.photo-backdrop,
+.photo-full {
+  position: absolute;
+  inset: 0;               /* 上下左右都贴齐 = 铺满整个框 */
+  width: 100%;
+  height: 100%;
+}
+
+.photo-backdrop {
+  object-fit: cover;
+  /* scale 放大一点：blur 会让边缘变透明，放大把透明边推到框外 */
+  transform: scale(1.2);
+  filter: blur(18px) brightness(0.85);
+}
+
+.photo-full {
+  object-fit: contain;    /* 完整显示，不裁切 */
+}
+
+/* 「载入中」/「载入失败」的提示文字，占满整排 */
+.status-message {
+  grid-column: 1 / -1;
+  margin: 24px 0;
+  text-align: center;
+  color: var(--color-text-light);
+}
+
 /* 还没有照片：牛皮纸色 + 斜线纹 + 中间一个圆形「饼」 */
 .product-image.placeholder {
   display: flex;

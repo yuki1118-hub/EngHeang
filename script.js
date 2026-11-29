@@ -2,115 +2,25 @@
   永香餅家 — 产品卡片、详情弹窗、关于我们
 
   思路：
-  - 所有内容（饼干、关于我们）都放在 JS data 里，页面从 data 生成。
-    之后（Step 3）只要把 data 换成从 Google Sheet 读进来的，其他代码都不用动。
+  - 资料全部来自 Google Sheet（sheet.js 负责读和整理），这里只管「显示」。
   - 生成 HTML 一律用 createElement + textContent，不用 innerHTML。
-    原因：之后 data 来自 Sheet（外部输入），如果有人在 Sheet 里写了
+    原因：data 来自 Sheet（外部输入），如果有人在 Sheet 里写了
     <script> 之类的东西，textContent 只会当普通文字显示，不会被执行。
 */
+import { loadSiteData, photoUrl } from "./sheet.js";
 
-// ===== 网站资料（暂时写死，Step 3 换成 Google Sheet 的「資料」分页）=====
-// 用 key → value 的形式，跟之后 Sheet 里「欄位 | 內容」两栏一一对应
-const siteInfo = {
-  aboutParagraphs: [
-    "永香餅家，「金鎖匙」商標，一直堅持用傳統手法做餅。招牌馬蹄酥（Beh Teh Soh）外皮層層酥脆，包著香甜的麥芽糖餡，是很多人從小吃到大的味道。",
-    "（待補）創立年份、第幾代傳承、店的小故事……",
-  ],
-  aboutEnglish: "Eng Heang has been baking traditional biscuits under the “Golden Key” brand, best known for our handmade Beh Teh Soh (Heong Peng).",
+// 详情里最多几张照片；没有照片时也显示这么多格占位，让长辈知道「这里可以放 3 张」
+const MAX_PHOTOS = 3;
 
-  // 季節限定区块的标题：换季时长辈只要改这三格（中秋 → 新年……）
-  seasonTitle: "中秋佳節",
-  seasonTitleEnglish: "Mid-Autumn Specials",
-  seasonNote: "月圓人團圓，傳統手工月餅，數量有限，歡迎預訂。",
+// 不同地方要的照片宽度（px）。大约是显示尺寸的 2 倍，手机高解析萤幕才清楚
+const PHOTO_WIDTH = {
+  card: 800,
+  thumbnail: 300,
+  dialog: 1600,
 };
 
-// ===== 饼干资料（暂时写死，Step 3 换成 Sheet 的「產品」分页）=====
-// images 填图片路径，最多 3 张：第 1 张当卡片封面，弹窗里会轮播全部
-// visible：对应 Sheet 的打勾栏，false 就不显示（下架）
-// category：「常年」或「季節」，季節的会放进上面的「季節限定」区块
-const products = [
-  {
-    name: "中秋月餅",
-    nameEnglish: "Mooncake",
-    shortName: "月餅",
-    description: "傳統手工月餅，中秋送禮自用兩相宜。",
-    detail: "（待補）口味：蓮蓉、豆沙、五仁……",
-    price: "0.00",
-    unit: "盒",
-    badge: "限定",
-    category: "季節",
-    visible: true,
-    images: [],
-  },
-  {
-    name: "中秋月糕",
-    nameEnglish: "Mooncake Biscuit",
-    shortName: "月糕",
-    description: "（待補）",
-    detail: "（待補）",
-    price: "0.00",
-    unit: "包",
-    badge: "",
-    category: "季節",
-    visible: true,
-    images: [],
-  },
-  {
-    name: "傳統香餅（馬蹄酥）",
-    nameEnglish: "Heong Peng / Beh Teh Soh",
-    shortName: "馬蹄酥",
-    description: "外皮酥脆，內餡麥芽糖香甜，本店招牌。",
-    detail: "（待補）可以寫做法、口感、保存期限、一包幾個……",
-    price: "0.00",
-    unit: "包",
-    badge: "招牌",
-    category: "常年",
-    visible: true,
-    images: [],
-  },
-  {
-    name: "香辣蝦米豆沙",
-    nameEnglish: "Spicy Shrimp Tau Sar Pneah",
-    shortName: "蝦米豆沙",
-    description: "香辣蝦米配綿密豆沙，鹹香帶勁。",
-    detail: "每盒 250g。（待補）",
-    price: "9.00",
-    unit: "盒",
-    badge: "",
-    category: "常年",
-    visible: true,
-    images: [],
-  },
-  {
-    name: "黑糖餅",
-    nameEnglish: "Brown Sugar Biscuit",
-    shortName: "黑糖餅",
-    description: "黑糖香氣濃郁，甜而不膩。",
-    detail: "（待補）",
-    price: "0.00",
-    unit: "包",
-    badge: "",
-    category: "常年",
-    visible: true,
-    images: [],
-  },
-  {
-    name: "合桃酥",
-    nameEnglish: "Walnut Cookie",
-    shortName: "合桃酥",
-    description: "入口即化，傳統古早味。",
-    detail: "（待補）",
-    price: "0.00",
-    unit: "包",
-    badge: "",
-    category: "常年",
-    visible: true,
-    images: [],
-  },
-];
-
-// 占位图最多显示几格（没有照片时，让长辈看得出「这里可以放 3 张」）
-const MAX_IMAGES = 3;
+// Sheet 读进来的产品，点卡片时用 index 找回来
+let products = [];
 
 // ===== 小工具：建立 element 并设定 class / 文字 =====
 function createElement(tag, className, text) {
@@ -120,23 +30,63 @@ function createElement(tag, className, text) {
   return element;
 }
 
-// 产品图片：有照片就用 <img>，没有就用「饼」形状的占位
-function createProductImage(product, imageSource) {
-  if (imageSource) {
-    const image = createElement("img", "product-image");
-    image.src = imageSource;
-    image.alt = product.name;
-    image.loading = "lazy"; // 滚到附近才加载，照片多时省流量
-    return image;
-  }
+// 没照片（或照片载入失败）时的「饼」形占位
+function createPlaceholder(product) {
   const placeholder = createElement("div", "product-image placeholder");
   placeholder.append(createElement("span", "", product.shortName));
   return placeholder;
 }
 
+/*
+  卡片 / 缩图用的照片：object-fit: cover 裁成固定比例。
+  横的竖的都裁成一样大小，排在一起才整齐。
+*/
+function createCoverPhoto(product, photo, width) {
+  if (!photo) return createPlaceholder(product);
+
+  const image = createElement("img", "product-image");
+  image.src = photoUrl(photo, width);
+  image.alt = product.name;
+  image.loading = "lazy"; // 滚到附近才载入，省流量
+  // 照片坏掉（例如 Drive 没开分享）→ 换成占位，不要显示一个破图 icon
+  image.addEventListener("error", () => image.replaceWith(createPlaceholder(product)), { once: true });
+  return image;
+}
+
+/*
+  详情大图：要看到「完整」照片，不能裁。
+  做法：同一张照片放两层 ——
+  - 底层：放大 + 模糊，铺满整个框（当背景）
+  - 上层：object-fit: contain，完整显示
+  这样竖的照片两边不会是死板的空白，而是同色系的模糊背景。
+  两层是同一个网址，浏览器只会下载一次。
+*/
+function createFullPhoto(product, photo) {
+  if (!photo) return createPlaceholder(product);
+
+  const url = photoUrl(photo, PHOTO_WIDTH.dialog);
+  const frame = createElement("div", "product-image photo-frame");
+
+  const backdrop = createElement("img", "photo-backdrop");
+  backdrop.src = url;
+  backdrop.alt = ""; // 纯装饰，读屏软件跳过
+
+  const image = createElement("img", "photo-full");
+  image.src = url;
+  image.alt = product.name;
+  image.addEventListener("error", () => frame.replaceWith(createPlaceholder(product)), { once: true });
+
+  frame.append(backdrop, image);
+  return frame;
+}
+
 function createPrice(product) {
+  // 价格没填就不显示（例如「請詢問」的商品）
+  if (!product.price) return createElement("p", "product-price");
   const price = createElement("p", "product-price", `RM ${product.price}`);
-  price.append(createElement("span", "product-unit", ` / ${product.unit}`));
+  if (product.unit) {
+    price.append(createElement("span", "product-unit", ` / ${product.unit}`));
+  }
   return price;
 }
 
@@ -144,7 +94,7 @@ function createPrice(product) {
 function createProductCard(product, index) {
   const card = createElement("article", "product-card");
 
-  card.append(createProductImage(product, product.images[0]));
+  card.append(createCoverPhoto(product, product.photos[0], PHOTO_WIDTH.card));
 
   const info = createElement("div", "product-info");
   info.append(
@@ -180,62 +130,64 @@ const dialogInfo = dialog.querySelector(".dialog-info");
   照片自动轮播 —— 「计时器」其实是 CSS 动画：
   - 当前缩图底部有一条进度条，用 CSS animation 从 0 长到满（6 秒）
   - 进度条跑完会触发 animationend → JS 切到下一张
-  - 鼠标停在照片上时，CSS 用 animation-play-state: paused 让进度条暂停，
-    所以「看久一点」完全不用 JS 写暂停逻辑，也不会有 setInterval 忘了清掉的 bug
+  - 有鼠标的设备：停在照片上时 CSS 让进度条暂停
   - 用户自己点了缩图 → 加上 is-manual，进度条消失，不再自动切（主导权交给他）
   - 系统设定「减少动画」的人：CSS 里把进度条动画关掉，自然就不会轮播
 */
 let currentProduct = null;
-let currentImageList = [];
-let currentImageIndex = 0;
+let currentPhotoList = [];
+let currentPhotoIndex = 0;
 
-function showImage(imageIndex) {
-  currentImageIndex = imageIndex;
-  dialogGallery.replaceChildren(
-    createProductImage(currentProduct, currentImageList[imageIndex]),
-  );
+function showPhoto(photoIndex) {
+  currentPhotoIndex = photoIndex;
+  dialogGallery.replaceChildren(createFullPhoto(currentProduct, currentPhotoList[photoIndex]));
   dialogThumbnails.querySelectorAll(".dialog-thumbnail").forEach((thumbnail, thumbnailIndex) => {
-    thumbnail.classList.toggle("is-active", thumbnailIndex === imageIndex);
+    thumbnail.classList.toggle("is-active", thumbnailIndex === photoIndex);
   });
 }
 
 // 进度条跑完 → 下一张；最后一张之后回到第一张（% 取余数）
 dialogThumbnails.addEventListener("animationend", (event) => {
   if (event.animationName !== "slide-progress") return;
-  showImage((currentImageIndex + 1) % currentImageList.length);
+  showPhoto((currentPhotoIndex + 1) % currentPhotoList.length);
 });
 
 function openProductDialog(product) {
   currentProduct = product;
-  // 至少显示 MAX_IMAGES 格；没照片的格子用 null 代表占位
-  currentImageList = product.images.length > 0
-    ? product.images.slice(0, MAX_IMAGES)
-    : Array(MAX_IMAGES).fill(null);
+  // 没照片的话放 MAX_PHOTOS 个 null，显示成占位格
+  currentPhotoList = product.photos.length > 0
+    ? product.photos.slice(0, MAX_PHOTOS)
+    : Array(MAX_PHOTOS).fill(null);
+
+  // 预先载入所有大图：轮播切过去时照片已经在 cache 里，不会出现空白
+  currentPhotoList.forEach((photo) => {
+    if (photo) new Image().src = photoUrl(photo, PHOTO_WIDTH.dialog);
+  });
 
   // 每次打开都重建缩图，顺便清掉上一次的 is-manual
   dialogThumbnails.classList.remove("is-manual");
   // 只有 1 张照片就不用轮播
-  dialogThumbnails.classList.toggle("is-single", currentImageList.length < 2);
+  dialogThumbnails.classList.toggle("is-single", currentPhotoList.length < 2);
 
   dialogThumbnails.replaceChildren(
-    ...currentImageList.map((imageSource, imageIndex) => {
+    ...currentPhotoList.map((photo, photoIndex) => {
       const thumbnail = createElement("button", "dialog-thumbnail");
       thumbnail.type = "button";
-      thumbnail.setAttribute("aria-label", `第 ${imageIndex + 1} 張照片`);
+      thumbnail.setAttribute("aria-label", `第 ${photoIndex + 1} 張照片`);
       thumbnail.append(
-        imageSource
-          ? createProductImage(product, imageSource)
-          : createElement("span", "thumbnail-placeholder", `照片 ${imageIndex + 1}`),
+        photo
+          ? createCoverPhoto(product, photo, PHOTO_WIDTH.thumbnail)
+          : createElement("span", "thumbnail-placeholder", `照片 ${photoIndex + 1}`),
       );
       thumbnail.addEventListener("click", () => {
         dialogThumbnails.classList.add("is-manual");
-        showImage(imageIndex);
+        showPhoto(photoIndex);
       });
       return thumbnail;
     }),
   );
 
-  showImage(0);
+  showPhoto(0);
 
   dialogInfo.replaceChildren(
     createElement("h3", "product-name", product.name),
@@ -261,30 +213,28 @@ const productGrid = document.getElementById("product-grid");
 const seasonGrid = document.getElementById("season-grid");
 const seasonSection = document.getElementById("season");
 
-// DocumentFragment：先在内存里组好所有卡片，再一次放进页面，只排版一次
-const regularCards = document.createDocumentFragment();
-const seasonCards = document.createDocumentFragment();
+function renderProducts() {
+  // DocumentFragment：先在内存里组好所有卡片，再一次放进页面，只排版一次
+  const regularCards = document.createDocumentFragment();
+  const seasonCards = document.createDocumentFragment();
 
-products.forEach((product, index) => {
-  if (!product.visible) return; // 没打勾 = 下架，直接跳过
-  // index 用的是 products 里的原始位置，点卡片时才找得回同一笔 data
-  const card = createProductCard(product, index);
-  if (product.category === "季節") {
-    seasonCards.append(card);
-  } else {
-    regularCards.append(card);
-  }
-});
+  products.forEach((product, index) => {
+    if (!product.visible) return; // 没打勾 = 下架，直接跳过
+    // index 用的是 products 里的原始位置，点卡片时才找得回同一笔 data
+    const card = createProductCard(product, index);
+    if (product.category === "季節") {
+      seasonCards.append(card);
+    } else {
+      regularCards.append(card);
+    }
+  });
 
-// 没有季节商品 → 整个区块藏起来，不会留一个空标题
-// （要在 append 之前检查：append 之后 fragment 就被清空了）
-seasonSection.hidden = seasonCards.childElementCount === 0;
-seasonGrid.append(seasonCards);
-productGrid.append(regularCards);
-
-document.getElementById("season-title").textContent = siteInfo.seasonTitle;
-document.getElementById("season-title-english").textContent = siteInfo.seasonTitleEnglish;
-document.getElementById("season-note").textContent = siteInfo.seasonNote;
+  // 没有季节商品 → 整个区块藏起来，不会留一个空标题
+  // （要在 append 之前检查：append 之后 fragment 就被清空了）
+  seasonSection.hidden = seasonCards.childElementCount === 0;
+  seasonGrid.replaceChildren(seasonCards);
+  productGrid.replaceChildren(regularCards);
+}
 
 // Event delegation：在两区共同的外层 <main> 挂一个 listener 就好，
 // 不用每张卡各挂一个。整张卡都可以点（长辈不一定会找按钮）
@@ -295,9 +245,32 @@ document.querySelector("main").addEventListener("click", (event) => {
   openProductDialog(products[index]);
 });
 
-// ===== 关于我们 =====
-const aboutContent = document.getElementById("about-content");
-aboutContent.replaceChildren(
-  ...siteInfo.aboutParagraphs.map((paragraph) => createElement("p", "", paragraph)),
-  createElement("p", "about-english", siteInfo.aboutEnglish),
-);
+// ===== 网站资料：关于我们、季节区标题 =====
+function renderSiteInfo(siteInfo) {
+  document.getElementById("about-content").replaceChildren(
+    ...siteInfo.aboutParagraphs.map((paragraph) => createElement("p", "", paragraph)),
+    createElement("p", "about-english", siteInfo.aboutEnglish),
+  );
+  document.getElementById("season-title").textContent = siteInfo.seasonTitle;
+  document.getElementById("season-title-english").textContent = siteInfo.seasonTitleEnglish;
+  document.getElementById("season-note").textContent = siteInfo.seasonNote;
+}
+
+// ===== 启动：读 Sheet → 显示 =====
+async function init() {
+  productGrid.replaceChildren(createElement("p", "status-message", "載入中……"));
+  try {
+    const { products: loadedProducts, siteInfo } = await loadSiteData();
+    products = loadedProducts;
+    renderProducts();
+    renderSiteInfo(siteInfo);
+  } catch (error) {
+    // 网路断了、Sheet 网址错了……给客人看简单的话，详细原因留在 console 给我们 debug
+    console.error(error);
+    productGrid.replaceChildren(
+      createElement("p", "status-message", "暫時無法載入資料，請稍後再重新整理頁面。"),
+    );
+  }
+}
+
+init();
