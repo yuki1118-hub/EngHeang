@@ -158,10 +158,21 @@ function toProduct(row) {
     price: formatPrice(row["價格"] ?? ""),
     unit: row["單位"] ?? "",
     badge: row["標籤"] ?? "",
-    photos: [row["照片1"], row["照片2"], row["照片3"]]
-      .map(parsePhotoCell)
-      .filter(Boolean),
+    photos: readPhotoColumns(row),
   };
+}
+
+/*
+  照片栏位「有几栏读几栏」：找出所有「照片 + 数字」的栏位，按数字排好。
+  以后在 Sheet 加「照片4」「照片5」……都不用改代码；空格子会被 filter 掉。
+  （跟「關於我們1、2、3」是同一个思路）
+*/
+function readPhotoColumns(row) {
+  return Object.keys(row)
+    .filter((key) => /^照片\d+$/.test(key))
+    .sort((keyA, keyB) => parseInt(keyA.slice(2)) - parseInt(keyB.slice(2)))
+    .map((key) => parsePhotoCell(row[key]))
+    .filter(Boolean);
 }
 
 function toSiteInfo(rows) {

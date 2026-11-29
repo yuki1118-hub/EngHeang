@@ -579,14 +579,29 @@ body {
   border: 1px solid var(--color-gold);
 }
 
+/*
+  缩图横条：一格永远是 1/3 宽，所以 3 张以内看起来跟以前一样；
+  超过 3 张就往右排出去，可以左右滑。
+  - grid-auto-flow: column → 新的格子往右加，不会换行
+  - calc((100% - 2 个 gap) / 3) → 刚好一排显示 3 格
+  - scroll-snap → 手指滑完会「卡」在格子边缘，不会停在半格
+*/
 .dialog-thumbnails {
+  position: relative;     /* 让缩图的 offsetLeft 以横条为基准，JS 置中计算才对 */
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 20px) / 3);
   gap: 10px;
   margin-top: 10px;
+  padding-bottom: 6px;    /* 给滚动条留一点空间，不要贴着缩图 */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;  /* 细一点的滚动条，同时提示「还可以滑」 */
+  scrollbar-color: var(--color-gold) transparent;
 }
 
 .dialog-thumbnail {
+  scroll-snap-align: start;
   position: relative;     /* 给进度条定位用 */
   padding: 0;
   aspect-ratio: 4 / 3;

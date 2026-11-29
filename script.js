@@ -9,8 +9,12 @@
 */
 import { loadSiteData, photoUrl } from "./sheet.js";
 
-// 详情里最多几张照片；没有照片时也显示这么多格占位，让长辈知道「这里可以放 3 张」
-const MAX_PHOTOS = 3;
+// 没有照片时显示几格占位，让长辈知道「这里可以放照片」
+// （有照片时就是有几张显示几张，没有上限）
+const PLACEHOLDER_COUNT = 3;
+
+// 用户在系统设定里关掉动画的话，缩图横条也不要「滑」过去，直接跳
+const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 // 不同地方要的照片宽度（px）。大约是显示尺寸的 2 倍，手机高解析萤幕才清楚
 const PHOTO_WIDTH = {
@@ -141,8 +145,21 @@ let currentPhotoIndex = 0;
 function showPhoto(photoIndex) {
   currentPhotoIndex = photoIndex;
   dialogGallery.replaceChildren(createFullPhoto(currentProduct, currentPhotoList[photoIndex]));
-  dialogThumbnails.querySelectorAll(".dialog-thumbnail").forEach((thumbnail, thumbnailIndex) => {
+  const thumbnails = dialogThumbnails.querySelectorAll(".dialog-thumbnail");
+  thumbnails.forEach((thumbnail, thumbnailIndex) => {
     thumbnail.classList.toggle("is-active", thumbnailIndex === photoIndex);
+  });
+
+  /*
+    超过 3 张时缩图是一条可以横滑的横条，轮播切到看不到的那张时，
+    把横条滑过去，让当前那格（有红色进度条的）置中。
+    不用 scrollIntoView 的原因：它可能顺便把整个页面/弹窗上下滚动，
+    scrollTo 只动横条自己，比较可控。
+  */
+  const activeThumbnail = thumbnails[photoIndex];
+  dialogThumbnails.scrollTo({
+    left: activeThumbnail.offsetLeft - (dialogThumbnails.clientWidth - activeThumbnail.offsetWidth) / 2,
+    behavior: prefersReducedMotion.matches ? "auto" : "smooth",
   });
 }
 
@@ -154,10 +171,10 @@ dialogThumbnails.addEventListener("animationend", (event) => {
 
 function openProductDialog(product) {
   currentProduct = product;
-  // 没照片的话放 MAX_PHOTOS 个 null，显示成占位格
+  // 没照片的话放 PLACEHOLDER_COUNT 个 null，显示成占位格
   currentPhotoList = product.photos.length > 0
-    ? product.photos.slice(0, MAX_PHOTOS)
-    : Array(MAX_PHOTOS).fill(null);
+    ? product.photos
+    : Array(PLACEHOLDER_COUNT).fill(null);
 
   // 预先载入所有大图：轮播切过去时照片已经在 cache 里，不会出现空白
   currentPhotoList.forEach((photo) => {
@@ -187,6 +204,8 @@ function openProductDialog(product) {
     }),
   );
 
+  // 上一个产品可能把横条滑到很右边，换产品时归零
+  dialogThumbnails.scrollLeft = 0;
   showPhoto(0);
 
   dialogInfo.replaceChildren(
