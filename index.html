@@ -40,6 +40,22 @@
   </header>
 
   <main class="container">
+    <!--
+      ===== 季節限定 =====
+      先放 hidden，有季节商品时 JS 才打开，避免没商品时闪一下空区块
+    -->
+    <section class="season" id="season" hidden>
+      <!-- 月亮：纯 CSS 画的装饰 -->
+      <div class="season-moon" aria-hidden="true"></div>
+      <h2 class="season-heading">
+        <span class="season-label">季節限定</span>
+        <span class="season-title" id="season-title"></span>
+        <span class="season-title-english" id="season-title-english"></span>
+      </h2>
+      <p class="season-note" id="season-note"></p>
+      <div class="product-grid" id="season-grid"></div>
+    </section>
+
     <!-- 标题两边的装饰线用 ::before / ::after 画，HTML 保持干净 -->
     <h2 class="section-title">
       <span class="section-title-chinese">本店餅食</span>

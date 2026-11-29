@@ -312,6 +312,88 @@ body {
   border-radius: 2px;
 }
 
+/* ===== 季節限定区块 =====
+   深红「夜空」底 + 金色月亮，跟上面的招牌同一套颜色，
+   但比一般产品区更显眼，一看就知道是「现在才有的」 */
+.season {
+  position: relative;
+  overflow: hidden;          /* 月亮的光晕超出去的部分裁掉 */
+  margin-bottom: 56px;
+  padding: 36px 24px 32px;
+  background: radial-gradient(ellipse at 80% 0%, #8a1c20 0%, var(--color-red-dark) 65%);
+  border: 1px solid var(--color-gold);
+  outline: 1px solid var(--color-gold);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
+/* hidden 属性默认是 display:none，但上面 .season 没设 display，
+   这里保险再写一次，避免以后有人加 display:flex 把 hidden 盖掉 */
+.season[hidden] {
+  display: none;
+}
+
+/* 月亮：一个圆 + 偏移的 radial-gradient 做出明暗，box-shadow 当光晕 */
+.season-moon {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fbeec8 0%, #e8c77e 55%, #c9a45c 100%);
+  box-shadow: 0 0 60px 20px rgba(232, 199, 126, 0.25);
+  opacity: 0.9;
+  pointer-events: none;     /* 纯装饰，不要挡到点击 */
+}
+
+.season-heading {
+  position: relative;       /* 叠在月亮上面 */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0 0 8px;
+}
+
+/* 「季節限定」小标签，像贴在礼盒上的红贴纸 */
+.season-label {
+  padding: 2px 12px;
+  font-family: var(--font-title);
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  color: var(--color-red-dark);
+  background: var(--color-gold-light);
+  border-radius: 2px;
+}
+
+.season-title {
+  margin-top: 8px;
+  font-family: var(--font-title);
+  font-size: clamp(30px, 6vw, 40px);
+  letter-spacing: 0.15em;
+  color: var(--color-gold-light);
+}
+
+.season-title-english {
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.season-note {
+  position: relative;
+  max-width: 32em;
+  margin: 0 0 28px;
+  font-size: 16px;
+  color: var(--color-gold-light);
+}
+
+/* 季节区里的卡片：外框的第二圈线改成金色，在深红底上才看得到 */
+.season .product-card {
+  border-color: var(--color-gold);
+}
+
 /* 整张卡都能点：鼠标变手指，提示「可以按」 */
 .product-card {
   cursor: pointer;
@@ -512,9 +594,16 @@ body {
   animation: slide-progress 6s linear forwards;
 }
 
-/* 鼠标停在照片区（大图或缩图）→ 进度条暂停 = 轮播暂停 */
-.dialog-media:hover .dialog-thumbnail.is-active::after {
-  animation-play-state: paused;
+/*
+  鼠标停在照片区（大图或缩图）→ 进度条暂停 = 轮播暂停。
+  只在「真的有鼠标」的设备生效：(hover: hover)。
+  原因：手机点一下照片，浏览器会把 :hover 一直「黏」在上面，
+  之前就是这样害手机上轮播永远停住。手机想停就点缩图（is-manual）。
+*/
+@media (hover: hover) {
+  .dialog-media:hover .dialog-thumbnail.is-active::after {
+    animation-play-state: paused;
+  }
 }
 
 /* 用户自己点过缩图，或只有 1 张照片 → 不显示进度条，也就不会自动切 */
@@ -631,6 +720,16 @@ body {
     right: 12px;
     top: 16px;
     bottom: auto;
+  }
+
+  /* 季节区：手机上月亮缩小，padding 也缩一点，留给卡片 */
+  .season {
+    padding: 28px 16px 24px;
+  }
+
+  .season-moon {
+    width: 120px;
+    height: 120px;
   }
 
   /* 关于我们：logo 放上面 */

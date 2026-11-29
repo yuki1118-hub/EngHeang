@@ -17,11 +17,44 @@ const siteInfo = {
     "（待補）創立年份、第幾代傳承、店的小故事……",
   ],
   aboutEnglish: "Eng Heang has been baking traditional biscuits under the “Golden Key” brand, best known for our handmade Beh Teh Soh (Heong Peng).",
+
+  // 季節限定区块的标题：换季时长辈只要改这三格（中秋 → 新年……）
+  seasonTitle: "中秋佳節",
+  seasonTitleEnglish: "Mid-Autumn Specials",
+  seasonNote: "月圓人團圓，傳統手工月餅，數量有限，歡迎預訂。",
 };
 
 // ===== 饼干资料（暂时写死，Step 3 换成 Sheet 的「產品」分页）=====
 // images 填图片路径，最多 3 张：第 1 张当卡片封面，弹窗里会轮播全部
+// visible：对应 Sheet 的打勾栏，false 就不显示（下架）
+// category：「常年」或「季節」，季節的会放进上面的「季節限定」区块
 const products = [
+  {
+    name: "中秋月餅",
+    nameEnglish: "Mooncake",
+    shortName: "月餅",
+    description: "傳統手工月餅，中秋送禮自用兩相宜。",
+    detail: "（待補）口味：蓮蓉、豆沙、五仁……",
+    price: "0.00",
+    unit: "盒",
+    badge: "限定",
+    category: "季節",
+    visible: true,
+    images: [],
+  },
+  {
+    name: "中秋月糕",
+    nameEnglish: "Mooncake Biscuit",
+    shortName: "月糕",
+    description: "（待補）",
+    detail: "（待補）",
+    price: "0.00",
+    unit: "包",
+    badge: "",
+    category: "季節",
+    visible: true,
+    images: [],
+  },
   {
     name: "傳統香餅（馬蹄酥）",
     nameEnglish: "Heong Peng / Beh Teh Soh",
@@ -31,6 +64,8 @@ const products = [
     price: "0.00",
     unit: "包",
     badge: "招牌",
+    category: "常年",
+    visible: true,
     images: [],
   },
   {
@@ -42,6 +77,8 @@ const products = [
     price: "9.00",
     unit: "盒",
     badge: "",
+    category: "常年",
+    visible: true,
     images: [],
   },
   {
@@ -53,6 +90,8 @@ const products = [
     price: "0.00",
     unit: "包",
     badge: "",
+    category: "常年",
+    visible: true,
     images: [],
   },
   {
@@ -64,6 +103,8 @@ const products = [
     price: "0.00",
     unit: "包",
     badge: "",
+    category: "常年",
+    visible: true,
     images: [],
   },
 ];
@@ -215,17 +256,39 @@ dialog.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
 
-// ===== 把卡片放进页面 =====
+// ===== 把卡片放进页面：分成「季節限定」和「本店餅食」两区 =====
 const productGrid = document.getElementById("product-grid");
+const seasonGrid = document.getElementById("season-grid");
+const seasonSection = document.getElementById("season");
 
 // DocumentFragment：先在内存里组好所有卡片，再一次放进页面，只排版一次
-const fragment = document.createDocumentFragment();
-products.forEach((product, index) => fragment.append(createProductCard(product, index)));
-productGrid.append(fragment);
+const regularCards = document.createDocumentFragment();
+const seasonCards = document.createDocumentFragment();
 
-// Event delegation：只在 grid 上挂一个 listener，不用每张卡各挂一个。
-// 整张卡都可以点（长辈不一定会找按钮）
-productGrid.addEventListener("click", (event) => {
+products.forEach((product, index) => {
+  if (!product.visible) return; // 没打勾 = 下架，直接跳过
+  // index 用的是 products 里的原始位置，点卡片时才找得回同一笔 data
+  const card = createProductCard(product, index);
+  if (product.category === "季節") {
+    seasonCards.append(card);
+  } else {
+    regularCards.append(card);
+  }
+});
+
+// 没有季节商品 → 整个区块藏起来，不会留一个空标题
+// （要在 append 之前检查：append 之后 fragment 就被清空了）
+seasonSection.hidden = seasonCards.childElementCount === 0;
+seasonGrid.append(seasonCards);
+productGrid.append(regularCards);
+
+document.getElementById("season-title").textContent = siteInfo.seasonTitle;
+document.getElementById("season-title-english").textContent = siteInfo.seasonTitleEnglish;
+document.getElementById("season-note").textContent = siteInfo.seasonNote;
+
+// Event delegation：在两区共同的外层 <main> 挂一个 listener 就好，
+// 不用每张卡各挂一个。整张卡都可以点（长辈不一定会找按钮）
+document.querySelector("main").addEventListener("click", (event) => {
   const card = event.target.closest(".product-card");
   if (!card) return;
   const index = Number(card.querySelector(".product-open").dataset.index);

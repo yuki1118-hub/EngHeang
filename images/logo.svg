@@ -31,9 +31,9 @@
 
   <!--
     SVG 没有 z-index，后画的盖在上面。
-    所以先画「第二把」（下面那把），再画「第一把」（上面那把）。
-    两把钥匙头靠得很近，让上面那把的头压住下面那把，像包装上那样交叠。
+    照包装上的样子：位置在下面的那把压住位置在上面的那把，
+    所以先画上面那把（被压的），再画下面那把（压人的）。
   -->
-  <use xlink:href="#key" href="#key" transform="translate(46 63) rotate(14)"/>
   <use xlink:href="#key" href="#key" transform="translate(43 56) rotate(-4)"/>
+  <use xlink:href="#key" href="#key" transform="translate(46 63) rotate(14)"/>
 </svg>
