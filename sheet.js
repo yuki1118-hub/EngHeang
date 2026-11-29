@@ -8,11 +8,14 @@
 */
 
 // ===== 设定：Sheet 的 CSV 网址 =====
-// 还没拿到正式网址前，先读 repo 里的模板 CSV，整条流程一样能测。
-// 拿到网址后只要换这两行。
+// 「檔案 → 共用 → 發佈到網路」得到的网址，每个分页一个（gid 就是分页的编号）。
+// 想离线测试时，可以暂时换回 "sheet-template/products.csv" 之类的本地模板。
+const SHEET_BASE =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vRwlHFdqfI_-RjN6zsD1akzVhnak62c55HCmRwHGsXIx76THJkgIfx8cjLNyQ06PdKANpimUl74chlp/pub";
+
 const SHEET_URLS = {
-  products: "sheet-template/products.csv",
-  info: "sheet-template/info.csv",
+  products: `${SHEET_BASE}?gid=0&single=true&output=csv`,       // 「產品」分页
+  info: `${SHEET_BASE}?gid=2034633906&single=true&output=csv`,   // 「資料」分页
 };
 
 // ===== CSV 解析 =====
