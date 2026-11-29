@@ -1,16 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" fill="none">
   <!--
-    照招牌 logo 重画的 vector 版：三个椭圆交叉 + 外圈，红色跟招牌一样。
-    中间原本是一个看不清的图案，先放「永」字顶着，之后有清楚的照片再换。
-    用 SVG 而不是裁照片：放大不会糊，文件也只有几百 bytes，还能顺便当 favicon。
+    「金鎖匙商標」logo 的 vector 版：外圈 + 三个交叉椭圆，中间两把钥匙。
+    照包装袋上的图大致还原，不追求 100% 一样。
+    用 SVG 而不是裁照片：放大不会糊，文件只有几百 bytes，还能当 favicon。
   -->
+  <defs>
+    <!--
+      一把钥匙只画一次，下面用 <use> 摆两次（位移 + 旋转），
+      改钥匙形状只要改这里。
+    -->
+    <g id="key">
+      <!-- 钥匙头（圆环 + 中间小洞） -->
+      <circle cx="0" cy="0" r="7.5" fill="#9b2226"/>
+      <circle cx="0" cy="0" r="3" fill="#f4e4bc"/>
+      <!-- 钥匙杆 -->
+      <rect x="6" y="-1.8" width="34" height="3.6" rx="1" fill="#9b2226"/>
+      <!-- 钥匙齿 -->
+      <path d="M28 1.5 H40 V8 H37 V5 H34 V8 H31 V5 H28 Z" fill="#9b2226"/>
+    </g>
+  </defs>
+
   <g stroke="#9b2226" stroke-width="3">
     <circle cx="60" cy="60" r="56"/>
     <ellipse cx="60" cy="60" rx="52" ry="20"/>
     <ellipse cx="60" cy="60" rx="52" ry="20" transform="rotate(60 60 60)"/>
     <ellipse cx="60" cy="60" rx="52" ry="20" transform="rotate(-60 60 60)"/>
   </g>
-  <circle cx="60" cy="60" r="19" fill="#9b2226"/>
-  <text x="60" y="68" text-anchor="middle" font-size="22" font-weight="900"
-        font-family="'Noto Serif TC', 'PMingLiU', serif" fill="#f4e4bc">永</text>
+
+  <!-- 中间米色底，让钥匙不会跟椭圆线混在一起 -->
+  <circle cx="60" cy="60" r="24" fill="#f4e4bc"/>
+
+  <!-- 两把钥匙：一把平放、一把稍微往下斜，像包装上叠在一起的样子 -->
+  <use xlink:href="#key" href="#key" transform="translate(42 54) rotate(-8)"/>
+  <use xlink:href="#key" href="#key" transform="translate(44 64) rotate(6)"/>
 </svg>

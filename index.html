@@ -46,50 +46,56 @@
       <span class="section-title-english">Our Biscuits</span>
     </h2>
 
-    <!--
-      卡片还是先手写，确认样子 OK。
-      Step 2 会改成用 JS 从 data 自动生成。
-    -->
-    <div class="product-grid">
-
-      <article class="product-card">
-        <div class="product-image placeholder"><span>馬蹄酥</span></div>
-        <div class="product-info">
-          <h3 class="product-name">傳統香餅（馬蹄酥）</h3>
-          <p class="product-name-english">Heong Peng</p>
-          <p class="product-description">外皮酥脆，內餡麥芽糖香甜，本店招牌。</p>
-          <p class="product-price">RM 0.00<span class="product-unit"> / 包</span></p>
-        </div>
-        <span class="product-badge">招牌</span>
-      </article>
-
-      <article class="product-card">
-        <div class="product-image placeholder"><span>黑糖餅</span></div>
-        <div class="product-info">
-          <h3 class="product-name">黑糖餅</h3>
-          <p class="product-name-english">Brown Sugar Biscuit</p>
-          <p class="product-description">黑糖香氣濃郁，甜而不膩。</p>
-          <p class="product-price">RM 0.00<span class="product-unit"> / 包</span></p>
-        </div>
-      </article>
-
-      <article class="product-card">
-        <div class="product-image placeholder"><span>合桃酥</span></div>
-        <div class="product-info">
-          <h3 class="product-name">合桃酥</h3>
-          <p class="product-name-english">Walnut Cookie</p>
-          <p class="product-description">入口即化，傳統古早味。</p>
-          <p class="product-price">RM 0.00<span class="product-unit"> / 包</span></p>
-        </div>
-      </article>
-
-    </div>
+    <!-- 卡片由 script.js 根据 products data 生成，放进这个空 div -->
+    <div class="product-grid" id="product-grid"></div>
   </main>
+
+  <!-- ===== 关于我们 ===== -->
+  <section class="about" id="about">
+    <div class="about-inner">
+      <img class="about-logo" src="images/logo.svg" alt="" width="140" height="140">
+      <div class="about-text">
+        <h2 class="section-title section-title--left">
+          <span class="section-title-chinese">關於我們</span>
+          <span class="section-title-english">About Us</span>
+        </h2>
+        <!-- （待補）的部分等你问长辈再填：哪一年开、第几代、做饼的坚持…… -->
+        <p>
+          永香餅家，「金鎖匙」商標，一直堅持用傳統手法做餅。
+          招牌馬蹄酥（Beh Teh Soh）外皮層層酥脆，包著香甜的麥芽糖餡，是很多人從小吃到大的味道。
+        </p>
+        <p>
+          （待補）創立年份、第幾代傳承、店的小故事……
+        </p>
+        <p class="about-english">
+          Eng Heang has been baking traditional biscuits under the “Golden Key” brand,
+          best known for our handmade Beh Teh Soh (Heong Peng).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!--
+    ===== 产品详情弹窗 =====
+    <dialog> 是浏览器原生的弹窗，内容由 script.js 填进去
+  -->
+  <dialog class="product-dialog" id="product-dialog" aria-label="產品詳情">
+    <div class="dialog-content">
+      <button class="dialog-close" type="button" aria-label="關閉">×</button>
+      <div class="dialog-media">
+        <div class="dialog-gallery"></div>
+        <div class="dialog-thumbnails"></div>
+      </div>
+      <div class="dialog-info"></div>
+    </div>
+  </dialog>
 
   <footer class="footer">
     <img class="footer-logo" src="images/logo.svg" alt="" width="40" height="40">
     <p>© 永香餅家 Eng Heang</p>
   </footer>
 
+  <!-- defer：等 HTML 读完才执行，这样 JS 一定找得到 #product-grid -->
+  <script src="script.js" defer></script>
 </body>
 </html>

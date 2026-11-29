@@ -312,6 +312,222 @@ body {
   border-radius: 2px;
 }
 
+/* 整张卡都能点：鼠标变手指，提示「可以按」 */
+.product-card {
+  cursor: pointer;
+}
+
+/* 价格和「看詳情」按钮放同一行，左右分开 */
+.product-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.product-open {
+  padding: 6px 14px;
+  font-family: var(--font-title);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--color-red);
+  background: transparent;
+  border: 1px solid var(--color-red);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.product-card:hover .product-open,
+.product-open:focus-visible {
+  background: var(--color-red);
+  color: var(--color-gold-light);
+}
+
+/* ===== 关于我们 =====
+   用深一点的牛皮纸色当底，跟上面的产品区分开 */
+.about {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, rgba(155, 34, 38, 0.04) 14px 15px),
+    var(--color-kraft);
+  border-top: 1px solid var(--color-gold);
+  padding: 56px 16px;
+}
+
+.about-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.about-logo {
+  flex-shrink: 0;
+  width: 140px;
+  height: 140px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--color-gold-light);
+  border: 3px solid var(--color-gold);
+}
+
+.about-text p {
+  margin: 0 0 14px;
+}
+
+.about-english {
+  font-size: 15px;
+  font-style: italic;
+  color: var(--color-text-light);
+}
+
+/* 「关于我们」的标题靠左，不要两边金线，只留右边一条 */
+.section-title--left {
+  align-items: flex-start;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.section-title--left .section-title-chinese::before {
+  display: none;
+}
+
+/* ===== 产品详情弹窗 ===== */
+.product-dialog {
+  width: min(860px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 1px solid var(--color-gold);
+  outline: 1px solid var(--color-gold);
+  outline-offset: 5px;
+  border-radius: 2px;
+  background: var(--color-card);
+  color: var(--color-text);
+  overflow: auto;
+}
+
+/* 背景遮罩：深红半透明，比纯黑更配整体色调 */
+.product-dialog::backdrop {
+  background: rgba(60, 12, 14, 0.6);
+}
+
+/* 打开动画：淡入 + 轻轻放大，0.25 秒，够感觉得到但不花俏 */
+.product-dialog[open] {
+  animation: dialog-open 0.25s ease-out;
+}
+
+.product-dialog[open]::backdrop {
+  animation: backdrop-fade 0.25s ease-out;
+}
+
+@keyframes dialog-open {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes backdrop-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.dialog-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;   /* 左边照片稍大，右边文字 */
+}
+
+.dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 44px;            /* 44px：手指好按的最小尺寸 */
+  height: 44px;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-red-dark);
+  background: var(--color-card);
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dialog-media {
+  padding: 16px;
+  background: var(--color-kraft);
+}
+
+.dialog-gallery .product-image {
+  border: 1px solid var(--color-gold);
+}
+
+.dialog-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.dialog-thumbnail {
+  padding: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-card);
+  border: 2px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.dialog-thumbnail.is-active,
+.dialog-thumbnail:hover {
+  opacity: 1;
+  border-color: var(--color-red);
+}
+
+/* 缩图里的占位/照片都撑满格子 */
+.dialog-thumbnail .product-image {
+  height: 100%;
+}
+
+.thumbnail-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 14px;
+  color: var(--color-text-light);
+}
+
+.dialog-info {
+  padding: 40px 28px 28px;
+}
+
+.dialog-info .product-name {
+  font-size: 26px;
+  padding-right: 40px;    /* 让出右上角关闭按钮的位置 */
+}
+
+.dialog-detail {
+  margin: 0 0 20px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-gold);
+  font-size: 16px;
+  color: var(--color-text-light);
+}
+
+/* 有些人在系统设定里关掉动画（会头晕），尊重这个设定 */
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-dialog[open],
+  .product-dialog[open]::backdrop {
+    animation: none;
+    transition: none;
+  }
+}
+
 /* ===== Footer ===== */
 .footer {
   background: var(--color-red-dark);
@@ -363,5 +579,20 @@ body {
     right: 12px;
     top: 16px;
     bottom: auto;
+  }
+
+  /* 关于我们：logo 放上面 */
+  .about-inner {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* 弹窗：照片和文字改成上下排 */
+  .dialog-content {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-info {
+    padding: 20px;
   }
 }
