@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <!-- viewport 让手机不会把网页缩成一小块，长辈多数用手机看 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>永香餅家 Eng Heang | Kedai Biskut</title>
+  <meta name="description" content="永香餅家 — 傳統香餅（馬蹄酥）、黑糖餅、中秋月餅、結婚禮餅">
+  <!-- favicon：浏览器 tab 上的小 icon，直接用 logo -->
+  <link rel="icon" href="images/logo.svg" type="image/svg+xml">
+
+  <!-- Google Fonts：Noto Serif TC 有繁体字，粗体看起来有招牌的味道 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== 招牌区 ===== -->
+  <header class="signboard">
+    <div class="signboard-inner">
+      <!-- logo 放在米色圆形徽章里，跟原招牌「红 logo + 黄底」一样 -->
+      <img class="signboard-logo" src="images/logo.svg" alt="永香餅家 logo" width="96" height="96">
+
+      <div class="signboard-text">
+        <p class="signboard-tag">Kedai Biskut · 餅家</p>
+        <h1 class="signboard-title">永香餅家</h1>
+        <p class="signboard-english">ENG HEANG</p>
+      </div>
+
+      <!-- 红色印章：纯 CSS 做的，aria-hidden 因为只是装饰，读屏软件不用念 -->
+      <span class="seal" aria-hidden="true">老字號</span>
+    </div>
+
+    <p class="signboard-banner">
+      傳統香餅（馬蹄酥）<span class="dot">◆</span>黑糖餅<span class="dot">◆</span>中秋月餅<span class="dot">◆</span>各式餅乾<span class="dot">◆</span>結婚禮餅
+    </p>
+  </header>
+
+  <main class="container">
+    <!--
+      ===== 季節限定 =====
+      先放 hidden，有季节商品时 JS 才打开，避免没商品时闪一下空区块
+    -->
+    <section class="season" id="season" hidden>
+      <!-- 月亮：纯 CSS 画的装饰 -->
+      <div class="season-moon" aria-hidden="true"></div>
+      <h2 class="season-heading">
+        <span class="season-label">季節限定</span>
+        <span class="season-title" id="season-title"></span>
+        <span class="season-title-english" id="season-title-english"></span>
+      </h2>
+      <p class="season-note" id="season-note"></p>
+      <div class="product-grid" id="season-grid"></div>
+    </section>
+
+    <!-- 标题两边的装饰线用 ::before / ::after 画，HTML 保持干净 -->
+    <h2 class="section-title">
+      <span class="section-title-chinese">本店餅食</span>
+      <span class="section-title-english">Our Biscuits</span>
+    </h2>
+
+    <!-- 卡片由 script.js 根据 products data 生成，放进这个空 div -->
+    <div class="product-grid" id="product-grid"></div>
+  </main>
+
+  <!-- ===== 关于我们 ===== -->
+  <section class="about" id="about">
+    <div class="about-inner">
+      <img class="about-logo" src="images/logo.svg" alt="" width="140" height="140">
+      <div class="about-text">
+        <h2 class="section-title section-title--left">
+          <span class="section-title-chinese">關於我們</span>
+          <span class="section-title-english">About Us</span>
+        </h2>
+        <!-- 内容由 script.js 的 siteInfo 生成（之后来自 Google Sheet） -->
+        <div id="about-content"></div>
+      </div>
+    </div>
+  </section>
+
+  <!--
+    ===== 产品详情弹窗 =====
+    <dialog> 是浏览器原生的弹窗，内容由 script.js 填进去
+  -->
+  <dialog class="product-dialog" id="product-dialog" aria-label="產品詳情">
+    <div class="dialog-content">
+      <button class="dialog-close" type="button" aria-label="關閉">×</button>
+      <div class="dialog-media">
+        <div class="dialog-gallery"></div>
+        <div class="dialog-thumbnails"></div>
+      </div>
+      <div class="dialog-info"></div>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <img class="footer-logo" src="images/logo.svg" alt="" width="40" height="40">
+    <p>© 永香餅家 Eng Heang</p>
+  </footer>
+
+  <!--
+    type="module"：可以用 import 把 sheet.js 拉进来，代码分档比较好读。
+    module 默认就是「等 HTML 读完才执行」，所以 JS 一定找得到 #product-grid。
+  -->
+  <script type="module" src="script.js"></script>
+</body>
+</html>

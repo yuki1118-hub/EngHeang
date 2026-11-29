@@ -1,0 +1,799 @@
+/*
+  永香餅家 — 传统老字号风格 v2
+  思路：v1 的亮黄太刺眼，改成「深红招牌 + 旧纸米色 + 金色点缀」，
+  像老店的木招牌和包饼的牛皮纸，颜色都压暗、压饱和一点。
+*/
+
+/* ===== 颜色、字体统一放 CSS variables ===== */
+:root {
+  --color-red: #9b2226;          /* 主红：比招牌原色暗一点，比较沉稳 */
+  --color-red-dark: #6b1518;     /* 招牌底色、footer */
+  --color-gold: #c9a45c;         /* 金色：边框、装饰线 */
+  --color-gold-light: #e8d3a3;
+  --color-paper: #f3ead8;        /* 页面底色：旧纸米色 */
+  --color-card: #fbf6ec;         /* 卡片底色 */
+  --color-kraft: #e6d3ad;        /* 牛皮纸色，图片占位用 */
+  --color-text: #3b2a1a;         /* 深咖啡色文字，比纯黑柔和 */
+  --color-text-light: #7a6650;
+
+  --font-title: "Noto Serif TC", "PMingLiU", serif;
+  --font-body: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+
+  /*
+    回纹 pattern：一个 24x12 的小 SVG 横向重复，变成传统的回字纹边条。
+    用 data URI 写在 CSS 里，就不用多一个图片文件、多一个 HTTP request。
+    注意 # 在 data URI 里要写成 %23
+  */
+  --pattern-fret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12' fill='none' stroke='%23c9a45c' stroke-width='1.5'%3E%3Cpath d='M0 11H11V1H3V8H8V4H5'/%3E%3Cpath d='M12 11H23V1H15V8H20V4H17'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* 两层 radial-gradient 做出很淡的纸张斑驳感，比放一张纹理图片轻很多 */
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 255, 255, 0.5), transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(201, 164, 92, 0.12), transparent 50%),
+    var(--color-paper);
+  background-attachment: fixed;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  /* 长辈看字：基础字号开大一点、行距宽一点 */
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+/* ===== 招牌区 ===== */
+.signboard {
+  position: relative;
+  background:
+    /* 由中间往外变暗，像灯照在招牌上 */
+    radial-gradient(ellipse at center, #8a1c20 0%, var(--color-red-dark) 70%);
+  color: var(--color-gold-light);
+  text-align: center;
+}
+
+/* 招牌上下各一条回纹金边 */
+.signboard::before,
+.signboard::after {
+  content: "";
+  display: block;
+  height: 12px;
+  background: var(--pattern-fret) repeat-x;
+}
+
+.signboard-inner {
+  position: relative;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+/* logo 徽章：米色圆底 + 金边，跟原招牌「红 logo + 黄底」呼应 */
+.signboard-logo {
+  flex-shrink: 0;
+  width: 96px;
+  height: 96px;
+  padding: 8px;
+  border-radius: 50%;
+  background: var(--color-gold-light);
+  border: 3px solid var(--color-gold);
+  box-shadow: 0 0 0 4px var(--color-red-dark), 0 0 0 5px var(--color-gold);
+}
+
+.signboard-text {
+  text-align: left;
+}
+
+.signboard-tag {
+  margin: 0;
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  color: var(--color-gold);
+}
+
+.signboard-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 900;
+  /* clamp(最小, 理想, 最大)：手机不溢出，电脑够气派 */
+  font-size: clamp(44px, 10vw, 80px);
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+  /* 金色渐变字：background-clip 把背景裁成文字形状 */
+  background: linear-gradient(180deg, #f6e7c1 0%, #d9b46a 60%, #b8893f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* 用 drop-shadow 而不是 text-shadow：渐变字配 text-shadow 会盖住字 */
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.35));
+}
+
+.signboard-english {
+  margin: 4px 0 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(16px, 3vw, 22px);
+  letter-spacing: 0.5em;
+  color: var(--color-gold-light);
+}
+
+/* 红色印章：方框 + 直排文字，稍微转一点角度更像真的盖上去 */
+.seal {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  writing-mode: vertical-rl;   /* 直排，像传统印章 */
+  padding: 6px 4px;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--color-gold-light);
+  border: 2px solid var(--color-gold-light);
+  border-radius: 4px;
+  transform: rotate(-6deg);
+  opacity: 0.85;
+}
+
+/* 产品横幅：深一层的红，夹在回纹下面 */
+.signboard-banner {
+  margin: 0;
+  padding: 10px 16px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--color-gold-light);
+  font-size: 16px;
+  letter-spacing: 0.05em;
+}
+
+.signboard-banner .dot {
+  margin: 0 10px;
+  font-size: 10px;
+  color: var(--color-gold);
+  vertical-align: middle;
+}
+
+/* ===== 主内容 ===== */
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 48px 16px 64px;
+}
+
+/* 标题：两边各一条金线 + 菱形，像传统包装上的装饰 */
+.section-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 0 32px;
+  text-align: center;
+}
+
+.section-title-chinese {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-title);
+  font-size: 30px;
+  color: var(--color-red);
+  letter-spacing: 0.2em;
+}
+
+.section-title-chinese::before,
+.section-title-chinese::after {
+  content: "";
+  width: 60px;
+  height: 1px;
+  background: var(--color-gold);
+}
+
+.section-title-english {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--color-text-light);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* ===== 饼干卡片 grid =====
+   auto-fill + minmax：自动决定一排几张，不用写一堆 media query */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px;
+}
+
+.product-card {
+  position: relative;
+  background: var(--color-card);
+  border: 1px solid var(--color-gold);
+  /* 外框再加一圈细线，做出「双线框」，传统礼盒常见 */
+  outline: 1px solid var(--color-gold);
+  outline-offset: 4px;
+  border-radius: 2px;
+  /* 只 transition transform 和 shadow：这两个浏览器处理很便宜，不会卡 */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(107, 21, 24, 0.12);
+}
+
+.product-image {
+  aspect-ratio: 4 / 3;      /* 图片没加载时也先占好位置，版面不跳 */
+  width: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ===== 详情大图：完整照片 + 模糊背景 =====
+   横的竖的都能完整显示，空出来的地方是同一张照片的模糊版 */
+.photo-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-kraft);
+}
+
+.photo-backdrop,
+.photo-full {
+  position: absolute;
+  inset: 0;               /* 上下左右都贴齐 = 铺满整个框 */
+  width: 100%;
+  height: 100%;
+}
+
+.photo-backdrop {
+  object-fit: cover;
+  /* scale 放大一点：blur 会让边缘变透明，放大把透明边推到框外 */
+  transform: scale(1.2);
+  filter: blur(18px) brightness(0.85);
+}
+
+.photo-full {
+  object-fit: contain;    /* 完整显示，不裁切 */
+}
+
+/* 「载入中」/「载入失败」的提示文字，占满整排 */
+.status-message {
+  grid-column: 1 / -1;
+  margin: 24px 0;
+  text-align: center;
+  color: var(--color-text-light);
+}
+
+/* 还没有照片：牛皮纸色 + 斜线纹 + 中间一个圆形「饼」 */
+.product-image.placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 10px, rgba(155, 34, 38, 0.05) 10px 11px),
+    var(--color-kraft);
+}
+
+.product-image.placeholder span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e9bf78, #b9833c);
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.15), 0 4px 10px rgba(0, 0, 0, 0.15);
+  color: var(--color-red-dark);
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.product-info {
+  padding: 18px 20px 22px;
+  border-top: 1px solid var(--color-gold);
+}
+
+.product-name {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--color-red);
+}
+
+.product-name-english {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--color-text-light);
+  letter-spacing: 0.05em;
+}
+
+.product-description {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+
+.product-price {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 24px;
+  color: var(--color-red-dark);
+}
+
+.product-unit {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--color-text-light);
+}
+
+/* 「招牌」小标签：像盖在卡片角落的红印 */
+.product-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 2px 10px;
+  background: var(--color-red);
+  color: var(--color-gold-light);
+  font-family: var(--font-title);
+  font-size: 14px;
+  letter-spacing: 0.15em;
+  border-radius: 2px;
+}
+
+/* ===== 季節限定区块 =====
+   深红「夜空」底 + 金色月亮，跟上面的招牌同一套颜色，
+   但比一般产品区更显眼，一看就知道是「现在才有的」 */
+.season {
+  position: relative;
+  overflow: hidden;          /* 月亮的光晕超出去的部分裁掉 */
+  margin-bottom: 56px;
+  padding: 36px 24px 32px;
+  background: radial-gradient(ellipse at 80% 0%, #8a1c20 0%, var(--color-red-dark) 65%);
+  border: 1px solid var(--color-gold);
+  outline: 1px solid var(--color-gold);
+  outline-offset: 5px;
+  border-radius: 2px;
+}
+
+/* hidden 属性默认是 display:none，但上面 .season 没设 display，
+   这里保险再写一次，避免以后有人加 display:flex 把 hidden 盖掉 */
+.season[hidden] {
+  display: none;
+}
+
+/* 月亮：一个圆 + 偏移的 radial-gradient 做出明暗，box-shadow 当光晕 */
+.season-moon {
+  position: absolute;
+  top: -30px;
+  right: -30px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fbeec8 0%, #e8c77e 55%, #c9a45c 100%);
+  box-shadow: 0 0 60px 20px rgba(232, 199, 126, 0.25);
+  opacity: 0.9;
+  pointer-events: none;     /* 纯装饰，不要挡到点击 */
+}
+
+.season-heading {
+  position: relative;       /* 叠在月亮上面 */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0 0 8px;
+}
+
+/* 「季節限定」小标签，像贴在礼盒上的红贴纸 */
+.season-label {
+  padding: 2px 12px;
+  font-family: var(--font-title);
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  color: var(--color-red-dark);
+  background: var(--color-gold-light);
+  border-radius: 2px;
+}
+
+.season-title {
+  margin-top: 8px;
+  font-family: var(--font-title);
+  font-size: clamp(30px, 6vw, 40px);
+  letter-spacing: 0.15em;
+  color: var(--color-gold-light);
+}
+
+.season-title-english {
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.season-note {
+  position: relative;
+  max-width: 32em;
+  margin: 0 0 28px;
+  font-size: 16px;
+  color: var(--color-gold-light);
+}
+
+/* 季节区里的卡片：外框的第二圈线改成金色，在深红底上才看得到 */
+.season .product-card {
+  border-color: var(--color-gold);
+}
+
+/* 整张卡都能点：鼠标变手指，提示「可以按」 */
+.product-card {
+  cursor: pointer;
+}
+
+/* 价格和「看詳情」按钮放同一行，左右分开 */
+.product-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.product-open {
+  padding: 6px 14px;
+  font-family: var(--font-title);
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: var(--color-red);
+  background: transparent;
+  border: 1px solid var(--color-red);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.product-card:hover .product-open,
+.product-open:focus-visible {
+  background: var(--color-red);
+  color: var(--color-gold-light);
+}
+
+/* ===== 关于我们 =====
+   用深一点的牛皮纸色当底，跟上面的产品区分开 */
+.about {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 14px, rgba(155, 34, 38, 0.04) 14px 15px),
+    var(--color-kraft);
+  border-top: 1px solid var(--color-gold);
+  padding: 56px 16px;
+}
+
+.about-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.about-logo {
+  flex-shrink: 0;
+  width: 140px;
+  height: 140px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--color-gold-light);
+  border: 3px solid var(--color-gold);
+}
+
+.about-text p {
+  margin: 0 0 14px;
+}
+
+.about-english {
+  font-size: 15px;
+  font-style: italic;
+  color: var(--color-text-light);
+}
+
+/* 「关于我们」的标题靠左，不要两边金线，只留右边一条 */
+.section-title--left {
+  align-items: flex-start;
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.section-title--left .section-title-chinese::before {
+  display: none;
+}
+
+/* ===== 产品详情弹窗 ===== */
+.product-dialog {
+  width: min(860px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  padding: 0;
+  border: 1px solid var(--color-gold);
+  outline: 1px solid var(--color-gold);
+  outline-offset: 5px;
+  border-radius: 2px;
+  background: var(--color-card);
+  color: var(--color-text);
+  overflow: auto;
+}
+
+/* 背景遮罩：深红半透明，比纯黑更配整体色调 */
+.product-dialog::backdrop {
+  background: rgba(60, 12, 14, 0.6);
+}
+
+/* 打开动画：淡入 + 轻轻放大，0.25 秒，够感觉得到但不花俏 */
+.product-dialog[open] {
+  animation: dialog-open 0.25s ease-out;
+}
+
+.product-dialog[open]::backdrop {
+  animation: backdrop-fade 0.25s ease-out;
+}
+
+@keyframes dialog-open {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes backdrop-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.dialog-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;   /* 左边照片稍大，右边文字 */
+}
+
+.dialog-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  width: 44px;            /* 44px：手指好按的最小尺寸 */
+  height: 44px;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--color-red-dark);
+  background: var(--color-card);
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.dialog-media {
+  padding: 16px;
+  background: var(--color-kraft);
+}
+
+.dialog-gallery .product-image {
+  border: 1px solid var(--color-gold);
+}
+
+/*
+  缩图横条：一格永远是 1/3 宽，所以 3 张以内看起来跟以前一样；
+  超过 3 张就往右排出去，可以左右滑。
+  - grid-auto-flow: column → 新的格子往右加，不会换行
+  - calc((100% - 2 个 gap) / 3) → 刚好一排显示 3 格
+  - scroll-snap → 手指滑完会「卡」在格子边缘，不会停在半格
+*/
+.dialog-thumbnails {
+  position: relative;     /* 让缩图的 offsetLeft 以横条为基准，JS 置中计算才对 */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 20px) / 3);
+  gap: 10px;
+  margin-top: 10px;
+  padding-bottom: 6px;    /* 给滚动条留一点空间，不要贴着缩图 */
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;  /* 细一点的滚动条，同时提示「还可以滑」 */
+  scrollbar-color: var(--color-gold) transparent;
+}
+
+.dialog-thumbnail {
+  scroll-snap-align: start;
+  position: relative;     /* 给进度条定位用 */
+  padding: 0;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-card);
+  border: 2px solid transparent;
+  border-radius: 2px;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.dialog-thumbnail.is-active,
+.dialog-thumbnail:hover {
+  opacity: 1;
+  border-color: var(--color-red);
+}
+
+/* 缩图里的占位/照片都撑满格子 */
+.dialog-thumbnail .product-image {
+  height: 100%;
+}
+
+/*
+  轮播进度条：当前缩图底部的一条红线，6 秒从 0 长到满。
+  它同时是「计时器」—— 跑完时 JS 收到 animationend 就切下一张。
+  6 秒的理由：一般轮播是 3~5 秒，长辈看得比较慢，所以放慢一点；
+  鼠标停在照片区就暂停，想看多久都可以。
+*/
+.dialog-thumbnail.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: var(--color-red);
+  transform-origin: left;
+  /* 用 scaleX 而不是 width：transform 不会触发重新排版，比较省 */
+  animation: slide-progress 6s linear forwards;
+}
+
+/*
+  鼠标停在照片区（大图或缩图）→ 进度条暂停 = 轮播暂停。
+  只在「真的有鼠标」的设备生效：(hover: hover)。
+  原因：手机点一下照片，浏览器会把 :hover 一直「黏」在上面，
+  之前就是这样害手机上轮播永远停住。手机想停就点缩图（is-manual）。
+*/
+@media (hover: hover) {
+  .dialog-media:hover .dialog-thumbnail.is-active::after {
+    animation-play-state: paused;
+  }
+}
+
+/* 用户自己点过缩图，或只有 1 张照片 → 不显示进度条，也就不会自动切 */
+.dialog-thumbnails.is-manual .dialog-thumbnail::after,
+.dialog-thumbnails.is-single .dialog-thumbnail::after {
+  display: none;
+}
+
+@keyframes slide-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* 换图时淡入，不会「啪」一下跳过去 */
+.dialog-gallery .product-image {
+  animation: image-fade 0.5s ease;
+}
+
+@keyframes image-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.thumbnail-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 14px;
+  color: var(--color-text-light);
+}
+
+.dialog-info {
+  padding: 40px 28px 28px;
+}
+
+.dialog-info .product-name {
+  font-size: 26px;
+  padding-right: 40px;    /* 让出右上角关闭按钮的位置 */
+}
+
+.dialog-detail {
+  margin: 0 0 20px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--color-gold);
+  font-size: 16px;
+  color: var(--color-text-light);
+}
+
+/* 有些人在系统设定里关掉动画（会头晕），尊重这个设定 */
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-dialog[open],
+  .product-dialog[open]::backdrop,
+  .dialog-gallery .product-image {
+    animation: none;
+    transition: none;
+  }
+
+  /* 不自动轮播：把进度条拿掉，animationend 就不会发生 */
+  .dialog-thumbnail::after {
+    display: none;
+  }
+}
+
+/* ===== Footer ===== */
+.footer {
+  background: var(--color-red-dark);
+  color: var(--color-gold-light);
+  text-align: center;
+  padding: 0 16px 20px;
+  font-size: 14px;
+}
+
+/* footer 顶部也来一条回纹，跟招牌呼应 */
+.footer::before {
+  content: "";
+  display: block;
+  height: 12px;
+  margin: 0 -16px 16px;
+  background: var(--pattern-fret) repeat-x;
+}
+
+.footer-logo {
+  width: 40px;
+  height: 40px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--color-gold-light);
+}
+
+.footer p {
+  margin: 4px 0 0;
+}
+
+/* ===== 手机版 ===== */
+@media (max-width: 600px) {
+  /* 手机上 logo 和标题改成上下排，不然太挤 */
+  .signboard-inner {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .signboard-text {
+    text-align: center;
+  }
+
+  .signboard-logo {
+    width: 76px;
+    height: 76px;
+  }
+
+  .seal {
+    right: 12px;
+    top: 16px;
+    bottom: auto;
+  }
+
+  /* 季节区：手机上月亮缩小，padding 也缩一点，留给卡片 */
+  .season {
+    padding: 28px 16px 24px;
+  }
+
+  .season-moon {
+    width: 120px;
+    height: 120px;
+  }
+
+  /* 关于我们：logo 放上面 */
+  .about-inner {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* 弹窗：照片和文字改成上下排 */
+  .dialog-content {
+    grid-template-columns: 1fr;
+  }
+
+  .dialog-info {
+    padding: 20px;
+  }
+}
