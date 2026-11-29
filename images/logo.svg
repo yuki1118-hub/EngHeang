@@ -1,36 +1,39 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" fill="none">
   <!--
     「金鎖匙商標」logo 的 vector 版：外圈 + 三个交叉椭圆，中间两把钥匙。
-    照包装袋上的图大致还原，不追求 100% 一样。
-    用 SVG 而不是裁照片：放大不会糊，文件只有几百 bytes，还能当 favicon。
+    照包装盒上的图大致还原，不追求 100% 一样。
   -->
   <defs>
     <!--
-      一把钥匙只画一次，下面用 <use> 摆两次（位移 + 旋转），
-      改钥匙形状只要改这里。
+      一把钥匙只画一次，下面用 <use> 摆两次。
+      stroke 用米色（跟徽章底色一样）+ paint-order="stroke"：
+      先画米色描边、再画红色本体，所以上面那把钥匙会在下面那把身上
+      「切」出一圈米色细缝，看起来就像真的叠在上面。
     -->
-    <g id="key">
-      <!-- 钥匙头（圆环 + 中间小洞） -->
-      <circle cx="0" cy="0" r="7.5" fill="#9b2226"/>
-      <circle cx="0" cy="0" r="3" fill="#f4e4bc"/>
-      <!-- 钥匙杆 -->
-      <rect x="6" y="-1.8" width="34" height="3.6" rx="1" fill="#9b2226"/>
-      <!-- 钥匙齿 -->
-      <path d="M28 1.5 H40 V8 H37 V5 H34 V8 H31 V5 H28 Z" fill="#9b2226"/>
+    <g id="key" fill="#9b2226" stroke="#f4e4bc" stroke-width="2.4" paint-order="stroke" stroke-linejoin="round">
+      <!-- 钥匙头：外圈 + 中间的洞（fill-rule evenodd 让内圈变成镂空） -->
+      <path fill-rule="evenodd" d="M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z"/>
+      <!-- 钥匙杆 + 钥匙齿，合成一个形状，描边才不会在接缝处断开 -->
+      <path d="M6 -1.8 H38 V7 H35 V4.2 H32 V7 H29 V4.2 H26 V1.8 H6 Z"/>
     </g>
   </defs>
 
+  <!--
+    椭圆的 ry 从 20 调到 30：三个椭圆变胖，中间空出来的区域就变大，
+    钥匙可以完整放在里面，不会压到线上
+  -->
   <g stroke="#9b2226" stroke-width="3">
     <circle cx="60" cy="60" r="56"/>
-    <ellipse cx="60" cy="60" rx="52" ry="20"/>
-    <ellipse cx="60" cy="60" rx="52" ry="20" transform="rotate(60 60 60)"/>
-    <ellipse cx="60" cy="60" rx="52" ry="20" transform="rotate(-60 60 60)"/>
+    <ellipse cx="60" cy="60" rx="53" ry="30"/>
+    <ellipse cx="60" cy="60" rx="53" ry="30" transform="rotate(60 60 60)"/>
+    <ellipse cx="60" cy="60" rx="53" ry="30" transform="rotate(-60 60 60)"/>
   </g>
 
-  <!-- 中间米色底，让钥匙不会跟椭圆线混在一起 -->
-  <circle cx="60" cy="60" r="24" fill="#f4e4bc"/>
-
-  <!-- 两把钥匙：一把平放、一把稍微往下斜，像包装上叠在一起的样子 -->
-  <use xlink:href="#key" href="#key" transform="translate(42 54) rotate(-8)"/>
-  <use xlink:href="#key" href="#key" transform="translate(44 64) rotate(6)"/>
+  <!--
+    SVG 没有 z-index，后画的盖在上面。
+    所以先画「第二把」（下面那把），再画「第一把」（上面那把）。
+    两把钥匙头靠得很近，让上面那把的头压住下面那把，像包装上那样交叠。
+  -->
+  <use xlink:href="#key" href="#key" transform="translate(46 63) rotate(14)"/>
+  <use xlink:href="#key" href="#key" transform="translate(43 56) rotate(-4)"/>
 </svg>

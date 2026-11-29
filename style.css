@@ -470,6 +470,7 @@ body {
 }
 
 .dialog-thumbnail {
+  position: relative;     /* 给进度条定位用 */
   padding: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
@@ -490,6 +491,51 @@ body {
 /* 缩图里的占位/照片都撑满格子 */
 .dialog-thumbnail .product-image {
   height: 100%;
+}
+
+/*
+  轮播进度条：当前缩图底部的一条红线，6 秒从 0 长到满。
+  它同时是「计时器」—— 跑完时 JS 收到 animationend 就切下一张。
+  6 秒的理由：一般轮播是 3~5 秒，长辈看得比较慢，所以放慢一点；
+  鼠标停在照片区就暂停，想看多久都可以。
+*/
+.dialog-thumbnail.is-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: var(--color-red);
+  transform-origin: left;
+  /* 用 scaleX 而不是 width：transform 不会触发重新排版，比较省 */
+  animation: slide-progress 6s linear forwards;
+}
+
+/* 鼠标停在照片区（大图或缩图）→ 进度条暂停 = 轮播暂停 */
+.dialog-media:hover .dialog-thumbnail.is-active::after {
+  animation-play-state: paused;
+}
+
+/* 用户自己点过缩图，或只有 1 张照片 → 不显示进度条，也就不会自动切 */
+.dialog-thumbnails.is-manual .dialog-thumbnail::after,
+.dialog-thumbnails.is-single .dialog-thumbnail::after {
+  display: none;
+}
+
+@keyframes slide-progress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* 换图时淡入，不会「啪」一下跳过去 */
+.dialog-gallery .product-image {
+  animation: image-fade 0.5s ease;
+}
+
+@keyframes image-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 .thumbnail-placeholder {
@@ -522,9 +568,15 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .product-card,
   .product-dialog[open],
-  .product-dialog[open]::backdrop {
+  .product-dialog[open]::backdrop,
+  .dialog-gallery .product-image {
     animation: none;
     transition: none;
+  }
+
+  /* 不自动轮播：把进度条拿掉，animationend 就不会发生 */
+  .dialog-thumbnail::after {
+    display: none;
   }
 }
 

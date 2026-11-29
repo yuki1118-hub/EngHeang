@@ -1,17 +1,26 @@
 /*
-  永香餅家 — 产品卡片 + 详情弹窗
+  永香餅家 — 产品卡片、详情弹窗、关于我们
 
   思路：
-  - 所有饼干资料放在一个 array（products），卡片和弹窗都从这里生成。
-    这样 HTML 里不用重复写卡片，之后（Step 3）只要把这个 array
-    换成从 Google Sheet 读进来的 data，其他代码都不用动。
+  - 所有内容（饼干、关于我们）都放在 JS data 里，页面从 data 生成。
+    之后（Step 3）只要把 data 换成从 Google Sheet 读进来的，其他代码都不用动。
   - 生成 HTML 一律用 createElement + textContent，不用 innerHTML。
     原因：之后 data 来自 Sheet（外部输入），如果有人在 Sheet 里写了
     <script> 之类的东西，textContent 只会当普通文字显示，不会被执行。
 */
 
-// ===== 饼干资料（暂时写死，Step 3 换成 Google Sheet）=====
-// images 填图片路径，最多放 3 张；空 array 就显示占位图
+// ===== 网站资料（暂时写死，Step 3 换成 Google Sheet 的「資料」分页）=====
+// 用 key → value 的形式，跟之后 Sheet 里「欄位 | 內容」两栏一一对应
+const siteInfo = {
+  aboutParagraphs: [
+    "永香餅家，「金鎖匙」商標，一直堅持用傳統手法做餅。招牌馬蹄酥（Beh Teh Soh）外皮層層酥脆，包著香甜的麥芽糖餡，是很多人從小吃到大的味道。",
+    "（待補）創立年份、第幾代傳承、店的小故事……",
+  ],
+  aboutEnglish: "Eng Heang has been baking traditional biscuits under the “Golden Key” brand, best known for our handmade Beh Teh Soh (Heong Peng).",
+};
+
+// ===== 饼干资料（暂时写死，Step 3 换成 Sheet 的「產品」分页）=====
+// images 填图片路径，最多 3 张：第 1 张当卡片封面，弹窗里会轮播全部
 const products = [
   {
     name: "傳統香餅（馬蹄酥）",
@@ -22,6 +31,17 @@ const products = [
     price: "0.00",
     unit: "包",
     badge: "招牌",
+    images: [],
+  },
+  {
+    name: "香辣蝦米豆沙",
+    nameEnglish: "Spicy Shrimp Tau Sar Pneah",
+    shortName: "蝦米豆沙",
+    description: "香辣蝦米配綿密豆沙，鹹香帶勁。",
+    detail: "每盒 250g。（待補）",
+    price: "9.00",
+    unit: "盒",
+    badge: "",
     images: [],
   },
   {
@@ -52,7 +72,6 @@ const products = [
 const MAX_IMAGES = 3;
 
 // ===== 小工具：建立 element 并设定 class / 文字 =====
-// 把常用的三行合成一行，下面生成卡片时会清爽很多
 function createElement(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -74,7 +93,13 @@ function createProductImage(product, imageSource) {
   return placeholder;
 }
 
-// ===== 生成一张卡片 =====
+function createPrice(product) {
+  const price = createElement("p", "product-price", `RM ${product.price}`);
+  price.append(createElement("span", "product-unit", ` / ${product.unit}`));
+  return price;
+}
+
+// ===== 生成一张卡片（封面固定用第 1 张照片）=====
 function createProductCard(product, index) {
   const card = createElement("article", "product-card");
 
@@ -88,15 +113,12 @@ function createProductCard(product, index) {
   );
 
   const footer = createElement("div", "product-footer");
-  const price = createElement("p", "product-price", `RM ${product.price}`);
-  price.append(createElement("span", "product-unit", ` / ${product.unit}`));
-
   // 用真正的 <button>：键盘 Tab 得到、读屏软件也知道它能按
   const openButton = createElement("button", "product-open", "看詳情");
   openButton.type = "button";
   openButton.dataset.index = index;
 
-  footer.append(price, openButton);
+  footer.append(createPrice(product), openButton);
   info.append(footer);
   card.append(info);
 
@@ -107,61 +129,86 @@ function createProductCard(product, index) {
 }
 
 // ===== 详情弹窗 =====
-// 用原生 <dialog>：自带 Esc 关闭、焦点锁在弹窗里、背景遮罩，
-// 不用自己写一堆 JS，也不用装 library
+// 用原生 <dialog>：自带 Esc 关闭、焦点锁在弹窗里、背景遮罩
 const dialog = document.getElementById("product-dialog");
 const dialogGallery = dialog.querySelector(".dialog-gallery");
 const dialogThumbnails = dialog.querySelector(".dialog-thumbnails");
 const dialogInfo = dialog.querySelector(".dialog-info");
 
-function showMainImage(product, imageSource) {
-  dialogGallery.replaceChildren(createProductImage(product, imageSource));
+/*
+  照片自动轮播 —— 「计时器」其实是 CSS 动画：
+  - 当前缩图底部有一条进度条，用 CSS animation 从 0 长到满（6 秒）
+  - 进度条跑完会触发 animationend → JS 切到下一张
+  - 鼠标停在照片上时，CSS 用 animation-play-state: paused 让进度条暂停，
+    所以「看久一点」完全不用 JS 写暂停逻辑，也不会有 setInterval 忘了清掉的 bug
+  - 用户自己点了缩图 → 加上 is-manual，进度条消失，不再自动切（主导权交给他）
+  - 系统设定「减少动画」的人：CSS 里把进度条动画关掉，自然就不会轮播
+*/
+let currentProduct = null;
+let currentImageList = [];
+let currentImageIndex = 0;
+
+function showImage(imageIndex) {
+  currentImageIndex = imageIndex;
+  dialogGallery.replaceChildren(
+    createProductImage(currentProduct, currentImageList[imageIndex]),
+  );
+  dialogThumbnails.querySelectorAll(".dialog-thumbnail").forEach((thumbnail, thumbnailIndex) => {
+    thumbnail.classList.toggle("is-active", thumbnailIndex === imageIndex);
+  });
 }
 
+// 进度条跑完 → 下一张；最后一张之后回到第一张（% 取余数）
+dialogThumbnails.addEventListener("animationend", (event) => {
+  if (event.animationName !== "slide-progress") return;
+  showImage((currentImageIndex + 1) % currentImageList.length);
+});
+
 function openProductDialog(product) {
+  currentProduct = product;
   // 至少显示 MAX_IMAGES 格；没照片的格子用 null 代表占位
-  const imageList = product.images.length > 0
+  currentImageList = product.images.length > 0
     ? product.images.slice(0, MAX_IMAGES)
     : Array(MAX_IMAGES).fill(null);
 
-  showMainImage(product, imageList[0]);
+  // 每次打开都重建缩图，顺便清掉上一次的 is-manual
+  dialogThumbnails.classList.remove("is-manual");
+  // 只有 1 张照片就不用轮播
+  dialogThumbnails.classList.toggle("is-single", currentImageList.length < 2);
 
-  // 缩图：点一下换大图
   dialogThumbnails.replaceChildren(
-    ...imageList.map((imageSource, imageIndex) => {
+    ...currentImageList.map((imageSource, imageIndex) => {
       const thumbnail = createElement("button", "dialog-thumbnail");
       thumbnail.type = "button";
       thumbnail.setAttribute("aria-label", `第 ${imageIndex + 1} 張照片`);
-      if (imageIndex === 0) thumbnail.classList.add("is-active");
       thumbnail.append(
         imageSource
           ? createProductImage(product, imageSource)
           : createElement("span", "thumbnail-placeholder", `照片 ${imageIndex + 1}`),
       );
       thumbnail.addEventListener("click", () => {
-        showMainImage(product, imageSource);
-        dialogThumbnails.querySelector(".is-active")?.classList.remove("is-active");
-        thumbnail.classList.add("is-active");
+        dialogThumbnails.classList.add("is-manual");
+        showImage(imageIndex);
       });
       return thumbnail;
     }),
   );
 
-  const price = createElement("p", "product-price", `RM ${product.price}`);
-  price.append(createElement("span", "product-unit", ` / ${product.unit}`));
+  showImage(0);
 
   dialogInfo.replaceChildren(
     createElement("h3", "product-name", product.name),
     createElement("p", "product-name-english", product.nameEnglish),
     createElement("p", "product-description", product.description),
     createElement("p", "dialog-detail", product.detail),
-    price,
+    createPrice(product),
   );
 
   dialog.showModal();
 }
 
 // 关闭：按「×」按钮，或点弹窗外面的暗色遮罩
+// （弹窗关闭后是 display: none，CSS 动画会自己停，不用另外停轮播）
 dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => {
   // 点到遮罩时 event.target 是 <dialog> 本身（内容在里面的 .dialog-content）
@@ -171,17 +218,23 @@ dialog.addEventListener("click", (event) => {
 // ===== 把卡片放进页面 =====
 const productGrid = document.getElementById("product-grid");
 
-// DocumentFragment：先在内存里组好所有卡片，再一次放进页面，
-// 浏览器只需要重新排版一次，比一张一张 append 省
+// DocumentFragment：先在内存里组好所有卡片，再一次放进页面，只排版一次
 const fragment = document.createDocumentFragment();
 products.forEach((product, index) => fragment.append(createProductCard(product, index)));
 productGrid.append(fragment);
 
 // Event delegation：只在 grid 上挂一个 listener，不用每张卡各挂一个。
-// 整张卡都可以点（长辈不一定会找按钮），点到哪里都往上找 .product-card
+// 整张卡都可以点（长辈不一定会找按钮）
 productGrid.addEventListener("click", (event) => {
   const card = event.target.closest(".product-card");
   if (!card) return;
   const index = Number(card.querySelector(".product-open").dataset.index);
   openProductDialog(products[index]);
 });
+
+// ===== 关于我们 =====
+const aboutContent = document.getElementById("about-content");
+aboutContent.replaceChildren(
+  ...siteInfo.aboutParagraphs.map((paragraph) => createElement("p", "", paragraph)),
+  createElement("p", "about-english", siteInfo.aboutEnglish),
+);
